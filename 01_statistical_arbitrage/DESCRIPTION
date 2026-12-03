@@ -1,0 +1,9 @@
+Package: adaptivestatarb
+Type: Project
+Title: Adaptive Statistical Arbitrage Research Demonstration
+Version: 0.1.0
+Authors@R: person("Jason", role = c("aut", "cre"))
+Description: Reproducible R research project for regime-aware pairs trading.
+License: MIT
+Encoding: UTF-8
+Imports: quantmod, xts, zoo, TTR, urca, PerformanceAnalytics, ggplot2, dplyr, tidyr, scales, readr, tibble

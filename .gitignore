@@ -1,0 +1,63 @@
+# ============================================================
+# R / RStudio
+# ============================================================
+
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# ============================================================
+# renv
+# Keep renv.lock and renv/activate.R
+# Do NOT commit the installed package library
+# ============================================================
+
+renv/library/
+renv/staging/
+renv/cache/
+renv/local/
+
+# ============================================================
+# OS files
+# ============================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Temporary files
+# ============================================================
+
+*.tmp
+*.temp
+*.bak
+*.log
+
+# ============================================================
+# Downloaded / reproducible market data
+# ============================================================
+
+data/raw/*
+data/cache/*
+
+01_statistical_arbitrage/data/raw/*
+01_statistical_arbitrage/data/universe/*.csv
+01_statistical_arbitrage/data/universe/*.rds
+
+# Keep directory structure
+!data/raw/.gitkeep
+!data/cache/.gitkeep
+!01_statistical_arbitrage/data/raw/.gitkeep
+
+# ============================================================
+# Credentials / secrets - never publish
+# ============================================================
+
+.env
+.env.*
+*.pem
+*.key
+credentials.*
+secrets.*

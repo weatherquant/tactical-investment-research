@@ -1,0 +1,7 @@
+.Rhistory
+.RData
+.Rproj.user/
+output/research_results.rds
+data/raw/*.csv
+*.html
+*.pdf

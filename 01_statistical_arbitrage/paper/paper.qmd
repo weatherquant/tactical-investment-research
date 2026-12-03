@@ -1,0 +1,408 @@
+---
+title: "Adaptive Statistical Arbitrage"
+subtitle: "From Statistical Relationships to Tradeable Relative Value"
+author: "Jason"
+date: last-modified
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+  pdf:
+    toc: true
+    number-sections: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+# Executive Summary {.unnumbered}
+
+This study examines whether economically related US equities exhibiting historical mean reversion can support a systematic relative-value trading strategy. The research separates the investment process into economic universe construction, statistical screening, tactical trade construction, out-of-sample validation, trade diagnostics and portfolio analysis.
+
+A universe of 28 liquid US equities is organised into economically related peer groups, generating 29 permissible pairs. Relationships are selected using 2010–2018 formation data without reference to subsequent trading profitability.
+
+The statistical evidence is materially weaker than simple correlation would suggest. Sixteen of 29 relationships satisfy the residual ADF criterion, only one satisfies the Phillips-Ouliaris Pu criterion, and none satisfies the normalisation-invariant Pz robustness diagnostic. Eight relationships qualify for exploratory out-of-sample validation over 2019–2021.
+
+Individual results are heterogeneous. LMT/NOC and HD/LOW produce encouraging risk-adjusted validation results, while other relationships experience persistent divergence, repeated statistical stops and substantial transaction-cost erosion. An equal-weight portfolio of the eight pre-selected relationships produces a validation CAGR of -0.92%, annualised volatility of 3.80%, a Sharpe ratio of -0.22 and maximum drawdown of -6.82%. Formation-period inverse-volatility weighting reduces volatility to 3.32% but does not improve expected return.
+
+> **Investment conclusion:** relative-value investing is fundamentally a problem of relationship stability. Statistical evidence can identify plausible opportunities, but tactical success depends on recognising when the relationship being traded is no longer behaving as assumed.
+
+# Investment Thesis
+
+Pairs trading is often presented as straightforward mean reversion: identify related securities, measure divergence and trade convergence. That interpretation is incomplete.
+
+A pair can be highly correlated without possessing a stable long-run equilibrium. A relationship can appear stationary historically yet subsequently experience structural change. Mean reversion may also occur too slowly or inconsistently to compensate for turnover, transaction costs and drawdown risk.
+
+The research question is therefore:
+
+> **Can economically related securities displaying historical mean reversion generate robust and implementable relative-value returns outside the period in which those relationships were identified?**
+
+The objective is not to forecast outright equity-market direction. It is to identify unusual relative dislocations while controlling exposure to broader market movements.
+
+# Research Design
+
+## Investment universe
+
+The research universe contains 28 US equities organised into ten economically related groups:
+
+- Integrated Energy
+- US Money-Centre Banks
+- Payments
+- Large-Cap Software
+- Semiconductors
+- Consumer Staples
+- US Communications
+- Home Improvement Retail
+- US Rail Transport
+- Aerospace and Defence
+
+Only securities within the same economic group may form a candidate pair. This produces 29 economically permissible relationships.
+
+This constraint is deliberate. Statistical relationships without an economic rationale create significant risk of identifying accidental historical associations.
+
+## Chronological research design
+
+| Stage | Period | Purpose |
+|---|---|---|
+| Formation | 2010-2018 | Relationship identification and statistical screening |
+| Validation | 2019-2021 | Out-of-sample strategy evaluation |
+| Holdout | 2022 onwards | Final evaluation after methodology is frozen |
+
+No validation-period profitability is used to select the eight exploratory relationships.
+
+# Statistical Framework
+
+For securities $Y$ and $X$, define the relative-value relationship as:
+
+$$
+\log P_{Y,t}=\alpha+\beta\log P_{X,t}+s_t
+$$
+
+where $s_t$ is the estimated relative-value spread.
+
+## Return correlation
+
+Daily return correlation measures common short-horizon economic exposure. Correlation is supporting evidence, not evidence of cointegration.
+
+## Residual stationarity
+
+An Augmented Dickey-Fuller diagnostic evaluates mean-reverting behaviour in the estimated residual series. The test is treated as a screening diagnostic rather than definitive evidence of cointegration.
+
+## Phillips-Ouliaris diagnostics
+
+The Phillips-Ouliaris Pu test provides an explicit residual-based cointegration diagnostic. The Pz specification is used as a robustness diagnostic that is invariant to the chosen normalisation of the pair.
+
+## Mean-reversion half-life
+
+Mean-reversion speed is estimated using:
+
+$$
+\Delta s_t=a+\lambda s_{t-1}+\varepsilon_t
+$$
+
+with:
+
+$$
+HL=-\frac{\log(2)}{\lambda}, \qquad \lambda<0.
+$$
+
+## Hedge-ratio stability
+
+Rolling hedge ratios are used to assess whether the relative relationship remains sufficiently stable through time. A nominally stationary relationship with an unstable hedge ratio may represent structural evolution rather than persistent relative value.
+
+# Formation-Period Evidence
+
+The formation sample produces a clear hierarchy of evidence:
+
+- 29 candidate relationships examined;
+- 16 satisfy the residual ADF criterion;
+- 1 satisfies Phillips-Ouliaris Pu;
+- 0 satisfy Phillips-Ouliaris Pz.
+
+This distinction is economically important. Apparently stationary residual behaviour is substantially more common than robust evidence of cointegration.
+
+Eight relationships satisfy the pre-specified exploratory selection criteria:
+
+1. BAC / C
+2. LMT / NOC
+3. MA / V
+4. HD / LOW
+5. PEP / PG
+6. CSX / NSC
+7. C / JPM
+8. KO / PG
+
+These are classified as **exploratory relative-value candidates**, not confirmed cointegrating pairs.
+
+![Formation-period relative-value diagnostics](../output/figures/main/01_formation_diagnostics.png){#fig-formation-diagnostics fig-cap="Formation-period relative-value diagnostics. Selected candidates are outlined; point size reflects absolute return correlation." width=95%}
+
+# Tactical Trading Framework
+
+The spread is standardised as:
+
+$$
+z_t=\frac{s_t-\mu_s}{\sigma_s}.
+$$
+
+The tactical rules are deliberately simple and transparent.
+
+## Entry
+
+Enter following a sufficiently unusual standardised spread deviation.
+
+## Convergence exit
+
+Close when the spread returns towards estimated equilibrium.
+
+## Statistical stop
+
+Close when divergence becomes sufficiently extreme that the original convergence assumption is questionable.
+
+## Time stop
+
+Close positions that fail to converge within the maximum holding period.
+
+## Execution and costs
+
+Signals observed at the preceding close determine subsequent exposure. Turnover-based transaction costs are deducted explicitly.
+
+The objective is not to optimise trading thresholds until historical results become attractive. It is to determine whether the underlying relationship contains sufficient information to survive a transparent implementation.
+
+# Out-of-Sample Validation
+
+The eight formation-selected relationships are evaluated over 2019–2021 without selecting pairs based on validation profitability.
+
+## Stronger validation examples
+
+**LMT / NOC**
+
+- CAGR: 4.41%
+- Annualised volatility: 5.26%
+- Sharpe ratio: 0.85
+- Sortino ratio: 1.59
+- Maximum drawdown: -5.22%
+
+**HD / LOW**
+
+- CAGR: 3.60%
+- Annualised volatility: 6.52%
+- Sharpe ratio: 0.57
+- Maximum drawdown: -6.60%
+
+## Weaker validation examples
+
+PEP/PG and KO/PG produce materially negative performance with high turnover and repeated statistical-stop activity.
+
+The cross-sectional dispersion demonstrates that formation-period statistical attractiveness does not translate mechanically into future trading profitability.
+
+![Out-of-sample validation Sharpe ratio](../output/figures/main/02_validation_sharpe.png){#fig-validation-sharpe fig-cap="Out-of-sample validation Sharpe ratios for the eight formation-selected pairs." width=90%}
+
+![Validation return versus maximum drawdown](../output/figures/main/03_validation_return_drawdown.png){#fig-return-drawdown fig-cap="Validation-period CAGR versus maximum drawdown for the eight selected relationships." width=90%}
+
+# Trade Anatomy and Model Failure
+
+Trade-level analysis provides the most useful explanation of the validation results.
+
+## LMT / NOC
+
+- 6 trades
+- 66.7% win rate
+- Profit factor approximately 3.88
+- Limited turnover
+- No statistical-stop exits
+
+## PEP / PG
+
+- 179 trades
+- 172 statistical stops
+- 34.6% win rate
+- Profit factor approximately 0.45
+
+## KO / PG
+
+- 90 trades
+- 83 statistical stops
+- 30.0% win rate
+- Profit factor approximately 0.41
+
+The failure mechanism is significant. A historically mean-reverting model can interpret persistent structural divergence as repeated temporary mispricing. The strategy then follows the sequence:
+
+**Divergence -> predicted convergence -> entry -> continued divergence -> stop -> re-entry**
+
+This transforms model instability into turnover and trading losses.
+
+> **Tactical implication:** repeated failure to converge should increasingly be interpreted as evidence against the model rather than simply another trading opportunity.
+
+![Trade failure anatomy](../output/figures/main/04_trade_exit_anatomy.png){#fig-trade-anatomy fig-cap="Trade exit anatomy across the eight selected pairs." width=90%}
+
+# Portfolio Construction
+
+All eight pre-selected relationships remain in the validation portfolio. Validation-period losers are not retrospectively removed.
+
+## Equal-weight portfolio
+
+Each pair receives a weight of 12.5%.
+
+- CAGR: **-0.92%**
+- Annualised volatility: **3.80%**
+- Sharpe ratio: **-0.22**
+- Maximum drawdown: **-6.82%**
+
+## Formation inverse-volatility portfolio
+
+Weights are based only on formation-period volatility estimates.
+
+- CAGR: **-1.49%**
+- Annualised volatility: **3.32%**
+- Sharpe ratio: **-0.44**
+- Maximum drawdown: **-6.61%**
+
+Inverse-volatility weighting lowers realised portfolio volatility without improving expected return.
+
+![Validation portfolio NAV](../output/figures/main/05_validation_portfolio_nav.png){#fig-portfolio-nav fig-cap="Validation wealth paths for equal-weight and formation inverse-volatility portfolios." width=95%}
+
+![Validation portfolio drawdown](../output/figures/main/06_validation_portfolio_drawdown.png){#fig-portfolio-drawdown fig-cap="Validation drawdowns for equal-weight and formation inverse-volatility portfolios." width=95%}
+
+# Diversification Versus Alpha
+
+Most pair-strategy correlations are modest. Two notable exceptions arise where strategies share underlying securities:
+
+- BAC/C versus C/JPM: approximately 0.81;
+- PEP/PG versus KO/PG: approximately 0.53.
+
+Diversification consequently reduces portfolio volatility and drawdown, but portfolio returns remain negative.
+
+> **Diversification can improve the distribution of alpha. It cannot manufacture alpha where the underlying signals collectively lack it.**
+
+# Tactical Investment Lessons
+
+## Economics should precede statistics
+
+Economically plausible pair formation reduces reliance on unrestricted data mining.
+
+## Correlation is not cointegration
+
+High correlation is insufficient evidence of a stable relative-value equilibrium.
+
+## Statistical significance is not tradeability
+
+Historical mean reversion may be too slow, unstable or expensive to monetise.
+
+## Turnover can reveal model failure
+
+Repeated re-entry and stop activity may indicate deterioration in the underlying relationship rather than merely an execution problem.
+
+## Strategy disablement matters
+
+A professional relative-value framework should explicitly consider when not to trade.
+
+## Portfolio construction cannot replace expected return
+
+More sophisticated weighting can reduce risk but cannot compensate for weak underlying signals.
+
+# Strategic Extensions
+
+A second-generation process should focus less on optimising entry thresholds and more on detecting relationship instability. Potential extensions include:
+
+- rolling cointegration diagnostics;
+- structural-break detection;
+- dynamic hedge ratios;
+- regime classification;
+- adaptive model-disablement rules;
+- turnover budgets;
+- explicit financing and short-borrow costs;
+- liquidity-aware execution;
+- factor-neutrality controls;
+- underlying-security and sector concentration limits.
+
+The central research question becomes:
+
+> **When should the strategy stop believing in the relationship?**
+
+# Conclusion
+
+This study demonstrates a complete quantitative relative-value research process: economic hypothesis, statistical screening, tactical trade construction, out-of-sample validation, trade diagnostics and portfolio construction.
+
+The baseline specification does not produce positive portfolio-level validation alpha. That negative result is informative rather than inconvenient.
+
+Several relationships generate encouraging individual results, while others undergo apparent structural deterioration that produces repeated statistical stops, excessive turnover and transaction-cost erosion. Diversification reduces portfolio volatility but cannot compensate for unstable underlying expected returns.
+
+> **Statistical arbitrage is not primarily the identification of unusual spreads. It is the disciplined management of uncertain and evolving relationships.**
+
+For a tactical investment process, recognising when the relationship no longer deserves to be traded may be more important than increasing the sophistication of the entry signal.
+
+# Appendices {.unnumbered}
+
+::: appendix
+
+# Complete Formation Screening
+
+The figures below show the full formation-period diagnostic set used to assess the 29 economically permissible candidate relationships.
+
+![Formation return correlations](../output/figures/appendix/A1_formation_return_correlations.png){#fig-app-correlation fig-cap="Formation-period daily return correlations across all 29 candidate pairs." width=90%}
+
+![Residual ADF diagnostics](../output/figures/appendix/A2_residual_adf.png){#fig-app-adf fig-cap="Residual ADF statistics across all formation-period candidates." width=90%}
+
+![Phillips-Ouliaris diagnostics](../output/figures/appendix/A3_phillips_ouliaris.png){#fig-app-po fig-cap="Phillips-Ouliaris Pu and normalisation-invariant Pz diagnostics across the formation universe." width=90%}
+
+![Estimated mean-reversion half-life](../output/figures/appendix/A4_half_life_distribution.png){#fig-app-halflife fig-cap="Distribution of estimated mean-reversion half-lives. The dashed line marks the exploratory 126-day ceiling." width=90%}
+
+![Hedge-ratio stability](../output/figures/appendix/A5_beta_stability.png){#fig-app-beta fig-cap="Rolling hedge-ratio stability measured using the coefficient of variation." width=90%}
+
+# Statistical Methodology
+
+Document:
+
+- OLS spread estimation;
+- residual ADF;
+- Phillips-Ouliaris Pu;
+- Phillips-Ouliaris Pz;
+- half-life estimation;
+- rolling hedge-ratio stability.
+
+# Trading Methodology
+
+Document:
+
+- signal timing;
+- position construction;
+- entry and exit thresholds;
+- statistical stop;
+- time stop;
+- transaction-cost assumptions.
+
+# Trade-Level Diagnostics
+
+![Validation trade win rate](../output/figures/appendix/A6_trade_win_rate.png){#fig-app-winrate fig-cap="Validation trade win rate; green bars denote pairs with profit factor above one." width=90%}
+
+![Validation profit factor](../output/figures/appendix/A7_profit_factor.png){#fig-app-profitfactor fig-cap="Validation-period profit factor by pair." width=90%}
+
+![Transaction-cost burden](../output/figures/appendix/A8_transaction_costs.png){#fig-app-costs fig-cap="Cumulative modelled transaction-cost burden during validation." width=90%}
+
+![Time in market](../output/figures/appendix/A9_time_in_market.png){#fig-app-time fig-cap="Proportion of validation-period trading days during which each pair strategy is active." width=90%}
+
+![Average trade holding period](../output/figures/appendix/A12_average_holding_period.png){#fig-app-holding fig-cap="Average validation trade holding period by pair." width=90%}
+
+# Portfolio Analysis
+
+![Formation inverse-volatility weights](../output/figures/appendix/A10_inverse_volatility_weights.png){#fig-app-weights fig-cap="Pair-sleeve weights derived from formation-period inverse volatility." width=90%}
+
+![Validation pair-return correlations](../output/figures/appendix/A11_pair_correlation_heatmap.png){#fig-app-corrheat fig-cap="Validation-period pair-strategy return correlation matrix." width=90%}
+
+# Reproducibility
+
+The GitHub repository contains the complete R research pipeline, including the `renv.lock` environment specification, strategy configuration, data retrieval, statistical screening, validation, trade diagnostics and portfolio construction modules.
+
+A production version of the repository should reproduce the analysis from the project root without discretionary manual intervention.
+
+:::
+
+# Disclaimer {.unnumbered}
+
+This project is a quantitative investment research demonstration using historical market data. Results are hypothetical and subject to estimation, execution, liquidity, financing, model and data limitations. Nothing in this research constitutes investment advice or a recommendation to trade any security.

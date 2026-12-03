@@ -1,7 +1,18 @@
 .Rhistory
 .RData
 .Rproj.user/
+
+# Generated R objects / reproducible raw data
 output/research_results.rds
+output/*.rds
 data/raw/*.csv
-*.html
+
+# Quarto intermediate build artefacts
+paper/*.tex
+paper/paper_files/
+
+# Keep the rendered HTML research paper
+# Do NOT ignore *.html
+
+# Optional PDF output can remain ignored until required
 *.pdf

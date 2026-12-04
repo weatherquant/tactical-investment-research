@@ -1,0 +1,4 @@
+data/raw/*.rds
+data/processed/*.rds
+data/synthetic/*.rds
+.env

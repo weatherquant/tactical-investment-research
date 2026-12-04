@@ -1,0 +1,248 @@
+---
+title: "Carry-Conditioned Curve Reversal"
+subtitle: "A Controlled Long/Short Commodity Futures Experiment"
+author: "Jason"
+date: last-modified
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    toc-title: "Contents"
+    number-sections: true
+    number-depth: 2
+    code-fold: true
+    code-tools: false
+    embed-resources: true
+    self-contained-math: true
+    smooth-scroll: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+# Executive Summary {.unnumbered}
+
+This study is a controlled synthetic experiment in systematic commodity derivatives. It does **not** present historical exchange performance. The simulated futures curves preserve commodity-like volatility differences, sector dependence, seasonality and persistent term-structure states. Reported performance therefore demonstrates recovery of an assumed data-generating mechanism rather than realised historical alpha.
+
+The experiment tests whether structural information in the level of the futures curve should be treated differently from short-horizon changes in that curve. Fourteen synthetic commodity markets across energy, grains, softs and metals are represented by three contract maturities. Long/short portfolios are cross-sectionally neutral, volatility scaled, commodity capped, sector capped and charged explicit turnover costs.
+
+The initial hypothesis combined carry, price momentum and curve momentum. Signal decomposition rejects that construction. Carry is modestly positive, price momentum is approximately neutral, and curve momentum is strongly negative because changes in the simulated curve state mean revert. Reversing the tactical interpretation of curve changes materially improves performance.
+
+The selected **Carry-Conditioned Curve Reversal** specification combines standardised carry with negative curve momentum using equal weights. In the fixed-seed experiment it produces a 24.67% CAGR, 16.26% annualised volatility, a Sharpe ratio of 1.44 and maximum drawdown of -26.71%. Across 100 independent synthetic histories, all simulations produce positive CAGR; median CAGR is 25.01%, median Sharpe 1.45 and median maximum drawdown -23.36%.
+
+These results demonstrate internal recovery of the simulated mechanism, not evidence that the same strategy historically earns comparable returns in traded commodity futures.
+
+# Investment Question
+
+Commodity futures prices reflect both outright price expectations and the relative pricing of delivery through time. Research documents links between futures basis, inventories and commodity risk premia [@gorton_hayashi_rouwenhorst_2013]. Time-series and cross-sectional momentum have also been investigated extensively in futures markets [@moskowitz_ooi_pedersen_2012; @miffre_rallis_2007], while subsequent work explicitly studies curve momentum [@paschke_prokopczuk_simen_2020].
+
+The experimental question is narrower:
+
+> **Can a systematic long/short process distinguish strategic information in the level of the futures curve from tactical information in changes to that curve?**
+
+# Experimental Design
+
+## Synthetic universe
+
+The controlled panel contains 14 markets:
+
+- Energy: WTI, Brent, natural gas, RBOB gasoline and ULSD;
+- Grains: corn, wheat and soybeans;
+- Softs: sugar, coffee, cocoa and cotton;
+- Metals: gold and copper.
+
+Each market contains three synthetic futures maturities. The generator imposes commodity-specific volatility, sector dependence, fat-tailed innovations, seasonality, persistent carry states and curve curvature. Synthetic observations are explicitly labelled `synthetic_calibrated` throughout the research pipeline.
+
+![Representative synthetic WTI futures curves](../output/figures/main/01_wti_curve_states.png){#fig-curves width=95%}
+
+## Research integrity
+
+The generator is intentionally transparent. It does not replay observed exchange settlements and the resulting strategy performance must not be interpreted as a historical backtest. The purpose is controlled model interrogation: can the research process identify which transformation of the simulated state variable is consistent with its dynamics?
+
+# Signal Architecture
+
+## Carry
+
+For first and second contracts:
+
+$$
+C^{1,2}_{i,t}=12\left[\log(F^1_{i,t})-\log(F^2_{i,t})\right].
+$$
+
+An equivalent 2--3 slope is calculated and the available slopes are averaged. Under the chosen convention, positive carry corresponds to a more backwardated term structure.
+
+## Price momentum
+
+Front-contract momentum is calculated over approximately three, six and twelve months and averaged. This is retained as an experimental comparator rather than assumed to be profitable.
+
+## Curve dynamics
+
+Curve momentum is defined as the change in composite carry over 63 trading days:
+
+$$
+CM_{i,t}=C_{i,t}-C_{i,t-63}.
+$$
+
+The experiment also considers curve reversal, $-CM_{i,t}$.
+
+## Standardisation
+
+Each component is standardised using its own trailing 252-day history before cross-sectional portfolio construction.
+
+# Hypothesis Decomposition
+
+Eight strategies are compared under the same portfolio architecture and transaction-cost assumption.
+
+![Synthetic strategy comparison](../output/figures/main/02_strategy_comparison.png){#fig-comparison width=90%}
+
+Carry alone generates a 2.47% CAGR and 0.23 Sharpe ratio in the fixed-seed experiment. Price momentum is approximately flat. Curve momentum performs extremely poorly, while reversing that signal produces a 13.28% CAGR and 0.84 Sharpe ratio.
+
+The result reflects the assumed dynamics of the synthetic state process: the level of carry is persistent, but changes in the curve state are mean reverting. Persistence in a state variable therefore does not imply momentum in changes to that state.
+
+# Selected Strategy
+
+The selected signal is:
+
+$$
+S_{i,t}=\frac{Z(Carry_{i,t})-Z(CurveMomentum_{i,t})}{2}.
+$$
+
+No signal weights are fitted.
+
+The portfolio is constructed to maintain approximately 100% gross exposure while remaining cross-sectionally net neutral. Individual commodity weights are capped at 20%, sector gross exposure at 40%, and a two-basis-point one-way turnover cost is deducted.
+
+In the fixed-seed experiment the selected strategy produces:
+
+- CAGR: **24.67%**;
+- annualised volatility: **16.26%**;
+- Sharpe ratio: **1.44**;
+- maximum drawdown: **-26.71%**;
+- average daily turnover: **4.01%**.
+
+![Carry-Conditioned Curve Reversal NAV](../output/figures/main/03_ccr_nav.png){#fig-nav width=95%}
+
+![Carry-Conditioned Curve Reversal drawdown](../output/figures/main/04_ccr_drawdown.png){#fig-drawdown width=95%}
+
+# Robustness Across Synthetic Histories
+
+A single random path is not adequate evidence even within a simulation. The frozen strategy is therefore re-run across 100 independent random seeds without changing the model specification.
+
+For Carry-Conditioned Curve Reversal:
+
+- positive-CAGR rate: **100%**;
+- median CAGR: **25.01%**;
+- mean CAGR: **25.09%**;
+- 10th percentile CAGR: **19.97%**;
+- 90th percentile CAGR: **30.82%**;
+- median Sharpe: **1.45**;
+- 10th percentile Sharpe: **1.22**;
+- median maximum drawdown: **-23.36%**;
+- worst maximum drawdown: **-38.54%**;
+- median turnover: **4.02%**.
+
+![CAGR distribution across 100 synthetic histories](../output/figures/main/05_seed_cagr_distribution.png){#fig-seed-cagr width=95%}
+
+![Sharpe distribution across 100 synthetic histories](../output/figures/main/06_seed_sharpe_distribution.png){#fig-seed-sharpe width=95%}
+
+This robustness test demonstrates stability to random paths **conditional on the assumed data-generating process**. It does not establish robustness to model misspecification.
+
+# Attribution
+
+## Commodity breadth
+
+Thirteen of fourteen commodities contribute positively in the fixed-seed experiment. Corn is the largest contributor; Brent is the only negative contributor after costs. WTI and gold are approximately neutral. This reduces dependence on any single simulated market, although contribution is not equally distributed.
+
+## Sector breadth
+
+Grains and softs produce the strongest risk-adjusted contributions. Energy is positive but substantially less efficient, while metals provide only a small positive contribution.
+
+![Sector attribution](../output/figures/main/07_sector_attribution.png){#fig-sector width=90%}
+
+## Subperiod behaviour
+
+All four chronological subperiods are positive in the fixed-seed experiment, while turnover remains broadly stable.
+
+![Subperiod performance](../output/figures/main/08_subperiod_performance.png){#fig-subperiod width=90%}
+
+The later subperiods should not be interpreted as evidence that the strategy improves over calendar time. The underlying simulated mechanism is unchanged; realised opportunity sets differ through random paths.
+
+# Strategic and Tactical Interpretation
+
+The principal investment lesson is not the simulated Sharpe ratio. It is the distinction between **state** and **transition**.
+
+Carry represents a strategic characteristic of the curve level. Curve reversal represents a tactical view on recent movement in that state. Treating both as momentum destroyed performance because the tactical rule contradicted the generator's mean-reverting transition dynamics.
+
+Adding price momentum lowered portfolio volatility in the fixed-seed experiment but also reduced CAGR and Sharpe while materially increasing turnover. More signals therefore did not produce a better strategy.
+
+> **Signal count is not diversification. Diversification requires economically and statistically distinct information whose transformations are consistent with the dynamics being modelled.**
+
+# Limitations
+
+The limitations are substantive:
+
+- the futures curves are synthetic rather than observed exchange histories;
+- persistence, seasonality and mean reversion are imposed by the generator;
+- the 100-seed experiment varies random shocks but not the underlying model specification;
+- transaction costs are simplified;
+- margin, collateral yield, slippage, market impact, contract-specific rolls and liquidity constraints are not fully modelled;
+- the three-point curve is a simplified representation of actual futures term structures;
+- the results cannot be interpreted as evidence of realised historical alpha.
+
+The next empirical extension should test the frozen specification against licensed or otherwise legitimately accessible multi-contract futures histories without changing the strategy after observing results.
+
+# Conclusion
+
+This controlled derivatives experiment demonstrates an end-to-end systematic research process: futures-curve simulation, signal engineering, long/short portfolio construction, transaction-cost modelling, signal decomposition, robustness testing and return attribution.
+
+The initial combination of carry, price momentum and curve momentum fails. Decomposition shows why. Carry contains modest strategic information, price momentum is approximately neutral, and curve changes are mean reverting under the assumed data-generating process. Reframing the tactical component as curve reversal produces a coherent Carry-Conditioned Curve Reversal strategy that recovers the simulated mechanism consistently across commodities and independent random paths.
+
+The central lesson is methodological:
+
+> **Persistent structure in the level of a market state does not imply persistence in changes to that state. Strategy design should distinguish structural expected-return information from tactical transition dynamics.**
+
+# Appendices {.unnumbered}
+
+::: appendix
+
+# Commodity Attribution
+
+![Commodity-level net contribution](../output/figures/appendix/A1_commodity_attribution.png){#fig-app-commodity width=90%}
+
+# Turnover
+
+![Average daily turnover by strategy](../output/figures/appendix/A2_strategy_turnover.png){#fig-app-turnover width=90%}
+
+# Signal Dependence
+
+Carry and curve momentum have a fixed-seed correlation of approximately 0.68, compared with -0.17 between carry and price momentum and -0.20 between price momentum and curve momentum.
+
+![Signal correlation matrix](../output/figures/appendix/A3_signal_correlations.png){#fig-app-signals width=80%}
+
+# Portfolio Exposure
+
+![Gross portfolio exposure](../output/figures/appendix/A4_gross_exposure.png){#fig-app-gross width=90%}
+
+![Net portfolio exposure](../output/figures/appendix/A5_net_exposure.png){#fig-app-net width=90%}
+
+# Seed-Level Drawdown Robustness
+
+![Maximum drawdown distribution](../output/figures/appendix/A6_seed_drawdowns.png){#fig-app-seed-dd width=90%}
+
+# Reproducibility
+
+The repository separates data generation, signal creation, portfolio construction, backtesting, robustness analysis, attribution and publication graphics. Synthetic observations retain explicit provenance labels and generated binary data files are excluded from Git history where appropriate.
+
+:::
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Disclaimer {.unnumbered}
+
+This project is a quantitative research demonstration using synthetic commodity futures data. Results are hypothetical and reflect the assumptions of the simulated data-generating process. They do not represent actual investment performance, investment advice or a recommendation to trade any futures contract or strategy.

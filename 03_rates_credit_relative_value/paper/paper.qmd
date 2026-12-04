@@ -1,0 +1,222 @@
+---
+title: "From Yield Curves to Credit Spreads"
+subtitle: "An Investable Fixed-Income ETF Relative-Value Study"
+author: "Jason"
+date: last-modified
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    number-sections: true
+    number-depth: 2
+    embed-resources: true
+    self-contained-math: true
+    smooth-scroll: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+# Executive Summary {.unnumbered}
+
+This study asks whether economically intuitive fixed-income signals survive translation into trades that can actually be implemented using listed exchange-traded funds. The executable universe consists of Treasury, investment-grade corporate and high-yield corporate bond ETFs. Treasury yields and corporate option-adjusted spreads are used as information variables rather than treated as directly tradable instruments.
+
+The central finding is deliberately modest. Treasury-curve relative-value strategies produce a broad null result after rolling hedge estimation, gross normalisation, lagged execution and leg-level transaction costs. High-yield credit signals also fail. A combined investment-grade spread-value and spread-improvement signal applied to a hedged LQD/IEF pair remains modestly positive, particularly when the signal is rebalanced monthly rather than daily.
+
+The study therefore does not identify a high-return fixed-income anomaly. Instead, it demonstrates how economically appealing signals can weaken materially when converted into executable portfolios, and why turnover, hedge construction and implementation frequency matter as much as the underlying forecast.
+
+# Research Question
+
+Systematic fixed-income research argues that term and credit information embedded in market prices can be informative about differences in expected returns [@dimensional2024]. Recent research has also examined systematic rotation across listed US Treasury ETFs [@malhotra2026]. This paper takes a stricter implementation perspective:
+
+> **Do Treasury-curve and corporate-spread signals generate economically meaningful returns after they are converted into hedged, gross-normalised, lagged and transaction-costed ETF trades?**
+
+This distinction matters because bond ETFs have structural features different from equity ETFs, including differences between creation/redemption baskets and actual holdings [@todorov2021].
+
+# Investable Universe and Data
+
+The executable universe contains five listed fixed-income ETFs:
+
+- SHY: short-duration US Treasury exposure;
+- IEF: intermediate-duration US Treasury exposure;
+- TLT: long-duration US Treasury exposure;
+- LQD: US investment-grade corporate credit;
+- HYG: US high-yield corporate credit.
+
+Adjusted ETF prices are used for strategy returns so that distributions are reflected in the return series. Treasury signals use daily 2-, 5-, 10- and 30-year constant-maturity yields. Credit signals use investment-grade and high-yield option-adjusted spreads.
+
+The ETF and Treasury sample begins in April 2007. The publicly accessible credit-spread sample used in this project begins in December 2023. This distinction is important: the rates results have a long sample, while the credit results should be interpreted as recent-sample evidence. FRED notes that the ICE BofA high-yield OAS series is daily and that, beginning in April 2026, the publicly displayed series includes only three years of observations [@fredhy].
+
+# Portfolio Construction
+
+## Point-in-time hedge ratios
+
+For each ETF pair, a rolling hedge ratio is estimated using only trailing ETF returns. Hedge ratios are then held constant within each calendar month.
+
+For a generic pair with return hedge ratio $\beta_t$, gross-normalised weights are
+
+$$
+w_{1,t}=\frac{1}{1+|\beta_t|}, \qquad
+w_{2,t}=\frac{-\beta_t}{1+|\beta_t|}.
+$$
+
+Hence
+
+$$
+|w_{1,t}|+|w_{2,t}|=1.
+$$
+
+This prevents changing hedge ratios from generating unintended leverage.
+
+## Execution and costs
+
+Signals observed at date $t$ determine positions at $t+1$. Trading costs are charged to changes in each ETF leg individually:
+
+$$
+Cost_t=|\Delta w_{1,t}|c_1+|\Delta w_{2,t}|c_2.
+$$
+
+The analysis therefore penalises both signal changes and changes in the hedge composition.
+
+# Treasury Curve Signals
+
+Treasury relative-value trades are implemented through TLT/IEF and IEF/SHY. The predefined signal family includes:
+
+- curve slope level;
+- 21-day slope change, tested as continuation and reversal;
+- curvature level;
+- 21-day curvature change, tested as continuation and reversal;
+- a long-end carry proxy;
+- the same carry proxy conditioned on a lower-volatility environment.
+
+The purpose is decomposition rather than parameter selection. The variants test economically distinct interpretations of the curve while preserving the same portfolio and execution architecture.
+
+![Treasury ETF relative-value signal decomposition](../output/figures/main/01_rates_signal_decomposition.png){#fig-rates width=95%}
+
+# Credit Signals
+
+The high-yield sleeve trades HYG against LQD. Signals include HY OAS value, HY-minus-IG relative value, recent HY spread improvement and a value-plus-improvement combination.
+
+The investment-grade sleeve trades LQD against IEF. Its signals include IG OAS value, recent IG spread improvement and an equal-weight value-plus-improvement combination.
+
+For investment grade, the retained combined signal is conceptually
+
+$$
+S_t=\frac{Z(OAS^{IG}_t)-Z(\Delta OAS^{IG}_{21,t})}{2},
+$$
+
+where wider spreads contribute positively to the value component and recent spread tightening contributes positively to the improvement component.
+
+![Credit ETF relative-value signal decomposition](../output/figures/main/02_credit_signal_decomposition.png){#fig-credit width=95%}
+
+# Results
+
+## Treasury Curve Relative Value
+
+The Treasury ETF tests provide a broad null result. TLT/IEF slope level produces a CAGR of approximately **-0.19%** and Sharpe of **-0.13**, while IEF/SHY slope level produces approximately **-0.21%** and **-0.32**, respectively.
+
+Curve-change continuation is particularly weak. TLT/IEF slope-change continuation records a Sharpe of approximately **-0.46**, while the IEF/SHY equivalent records approximately **-0.88**. Curvature-change continuation is also negative.
+
+The only mildly positive rates specification is TLT/IEF curvature-change reversal, with approximately **0.17% CAGR**, **0.15 Sharpe** and **-3.90% maximum drawdown**. The magnitude is too small to constitute compelling evidence of a standalone tradable anomaly. The carry proxy is negative after costs, while volatility-conditioned carry is approximately flat.
+
+The rates sleeve is therefore retained as a null result: curve level, transitions, curvature and carry do not produce sufficiently strong risk-adjusted returns once translated into executable ETF positions.
+
+## High-Yield Credit Relative Value
+
+The HYG/LQD tests are uniformly negative. HY OAS value produces approximately **-0.33% CAGR** and **-0.18 Sharpe**. HY-minus-IG value is also negative, while recent HY spread improvement performs worse, with approximately **-1.12% CAGR** and **-0.59 Sharpe**. Combining value and improvement lowers risk but does not restore positive net performance.
+
+The high-yield sleeve therefore provides a second empirical null result.
+
+## Investment-Grade Credit Relative Value
+
+The LQD/IEF hedge is notably stable over the recent sample. Its median rolling beta is approximately **0.99**, with median gross-normalised weights of approximately **50.2% LQD** and **-49.8% IEF**.
+
+IG OAS value alone is modestly positive. The strongest specification combines IG spread value with recent spread improvement. Under daily signal updating it produces approximately **0.22% CAGR**, **0.42% annualised volatility**, **0.54 Sharpe** and **-0.48% maximum drawdown**.
+
+Before transaction costs, the same specification produces approximately **0.39% CAGR** and **0.93 Sharpe**, indicating that execution absorbs a substantial proportion of the gross statistical edge.
+
+# Implementation Robustness
+
+Monthly signal rebalancing produces the preferred investment-grade implementation. CAGR rises to approximately **0.32%**, annualised volatility falls to approximately **0.35%**, Sharpe increases to **0.92**, maximum drawdown improves to approximately **-0.35%**, and average turnover falls from approximately **3.53%** under daily updating to **0.84%**.
+
+![Investment-grade monthly strategy NAV](../output/figures/main/03_ig_monthly_nav.png){#fig-nav width=95%}
+
+![Investment-grade monthly strategy drawdown](../output/figures/main/04_ig_monthly_drawdown.png){#fig-dd width=95%}
+
+Doubling transaction costs materially weakens the daily implementation but does not eliminate the monthly result. Under doubled costs the monthly strategy retains approximately **0.28% CAGR** and **0.80 Sharpe**.
+
+![Investment-grade implementation robustness](../output/figures/main/05_ig_robustness.png){#fig-robust width=90%}
+
+# Temporal Stability
+
+The positive investment-grade result is not uniform through time. The baseline daily specification is slightly negative during 2024, strongest during 2025, and positive but weaker during 2026. The partial December 2023 period is too short for meaningful standalone annual interpretation.
+
+![Investment-grade results by calendar year](../output/figures/main/06_ig_calendar_year.png){#fig-year width=90%}
+
+A leave-one-quarter-out analysis retains positive CAGR and Sharpe under every exclusion. Sharpe ranges from approximately **0.17 to 0.72**. The weakest result occurs when 2025 Q2 is excluded, confirming that this quarter contributes materially to the measured edge without being solely responsible for its positive sign.
+
+![Leave-one-quarter-out sensitivity](../output/figures/main/07_leave_one_quarter_out.png){#fig-loqo width=90%}
+
+# Interpretation
+
+The evidence forms a clear hierarchy.
+
+**Treasury curve relative value is a broad null result.** Economically intuitive measures of slope, curvature, transitions and carry do not survive the full path from signal to executable ETF spread strongly enough to justify a standalone strategy.
+
+**High-yield relative value is also a null result.** Neither apparently attractive spreads nor recent spread improvement generates positive HYG/LQD performance in the available sample.
+
+**Investment-grade credit provides limited positive evidence.** OAS value combined with spread improvement remains positive after hedging, costs and robustness tests, particularly when implemented monthly. However, absolute returns are small and the sample is short.
+
+The appropriate interpretation is therefore an **implementation-robust but economically modest credit overlay**, not a high-return standalone alpha strategy.
+
+# Limitations
+
+Several limitations materially constrain inference:
+
+- publicly accessible OAS history is short relative to the ETF and Treasury samples;
+- the selected investment-grade result includes one negative full calendar year;
+- performance is strongest in 2025;
+- financing, securities-borrow costs and tax effects are not fully modelled;
+- rolling return hedge ratios are practical risk controls but are not the same as historical daily DV01 matching;
+- current ETF duration statistics are not backfilled into the historical test;
+- the analysis uses index-level OAS signals rather than executable CDS prices;
+- CDS is therefore treated as a possible future information and execution extension, not as an instrument traded in this paper.
+
+# Conclusion
+
+The main empirical lesson is not that fixed-income relative value is impossible. It is that the gap between an appealing macro-financial signal and an investable strategy can be substantial.
+
+Most of the intuitive signals tested here fail after point-in-time hedge estimation, gross normalisation, lagged execution and transaction costs. The one surviving investment-grade credit specification is deliberately modest: it appears more useful as a low-turnover portfolio overlay than as a standalone source of return.
+
+> **A fixed-income signal should be judged in the form in which it can actually be traded. The economics of the signal, hedge construction, turnover and implementation frequency are inseparable parts of the strategy.**
+
+# Appendices {.unnumbered}
+
+## Investment-Grade Exposure
+
+![Monthly IG gross exposure](../output/figures/appendix/A1_ig_gross_exposure.png){width=90%}
+
+## Investment-Grade Turnover
+
+![Monthly IG turnover](../output/figures/appendix/A2_ig_turnover.png){width=90%}
+
+## Investment-Grade Signals
+
+![Investment-grade credit signals](../output/figures/appendix/A3_ig_signals.png){width=90%}
+
+# Reproducibility {.unnumbered}
+
+The project separates data retrieval, feature construction, hedge estimation, strategy testing, transaction-cost accounting, robustness analysis and publication graphics. Generated binary data should be rebuilt from source rather than committed where licensing or repository size makes redistribution inappropriate.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Disclaimer {.unnumbered}
+
+This project is a quantitative research demonstration. It does not constitute investment advice or a recommendation to trade any security. Historical research results do not guarantee future performance.

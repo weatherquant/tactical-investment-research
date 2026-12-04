@@ -1,0 +1,6 @@
+"Symbol","FirstDate","LastDate","Observations","CurrentDuration","OneWayCostBps","Role"
+"SHY",2007-04-04,2026-12-03,4949,1.83,1,"Short Treasury"
+"IEF",2007-04-04,2026-12-03,4949,6.93,1,"Intermediate Treasury"
+"TLT",2007-04-04,2026-12-03,4949,14.87,1,"Long Treasury"
+"LQD",2007-04-04,2026-12-03,4949,7.56,2,"Investment-grade credit"
+"HYG",2007-04-11,2026-12-03,4945,3.14,3,"High-yield credit"

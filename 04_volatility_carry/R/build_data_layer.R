@@ -1,0 +1,21 @@
+source("04_volatility_carry/config.R")
+source("04_volatility_carry/R/io_helpers.R")
+source("04_volatility_carry/R/cboe_indices.R")
+source("04_volatility_carry/R/equity_data.R")
+source("04_volatility_carry/R/vix_futures.R")
+source("04_volatility_carry/R/features.R")
+source("04_volatility_carry/R/investability.R")
+
+build_volatility_data_layer <- function(config=volatility_config,update_settlements=TRUE) {
+  invisible(lapply(config$paths,dir.create,recursive=TRUE,showWarnings=FALSE))
+  indices<-fetch_all_cboe_indices(config)
+  equity<-fetch_equity_proxy(config)
+  if(update_settlements)update_vix_futures_cache(config)
+  futures<-read_cached_vix_futures(config)
+  curve<-if(nrow(futures))make_daily_futures_curve(futures,TRUE) else data.frame()
+  features<-if(nrow(curve))build_volatility_features(indices,equity,curve) else data.frame()
+  if(nrow(curve))saveRDS(curve,file.path(config$paths$processed,"vix_futures_curve.rds"))
+  if(nrow(features))saveRDS(features,file.path(config$paths$processed,"volatility_features.rds"))
+  coverage<-write_volatility_investability(indices,equity,futures,curve,config)
+  list(indices=indices,equity=equity,futures=futures,curve=curve,features=features,coverage=coverage)
+}

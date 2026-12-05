@@ -1,0 +1,446 @@
+---
+title: "Volatility Carry Without the Blow-Up"
+subtitle: "Regime-Conditioned Trading in the VIX Futures Curve"
+author: "Jason"
+date: last-modified
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    number-sections: true
+    number-depth: 2
+    embed-resources: true
+    self-contained-math: true
+    smooth-scroll: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+# Executive Summary {.unnumbered}
+
+Selling volatility is an intuitively appealing risk-premium strategy, but its apparently regular carry is accompanied by severe negative skewness, fat tails and potentially prolonged drawdowns. This paper asks whether the economics of volatility carry can be retained while reducing the most damaging periods of short-volatility exposure.
+
+The analysis uses actual monthly VIX futures contract settlements rather than treating the spot VIX Index as a tradeable asset. Contract identities and expiration dates are explicitly maintained, positions are rolled between actual contracts, and daily profit and loss is calculated from the settlement change of the contract held from the previous session. Dates with incomplete futures-curve information are excluded rather than interpolated.
+
+Eight strategy specifications are defined before examining their results. They progress from continuously short VIX futures through simple contango and variance-premium filters to a regime-conditioned strategy combining futures-curve carry, an implied-versus-realised variance proxy, the shape of the implied-volatility curve and volatility-of-volatility. A final extension allows a small long-volatility position during an explicitly defined stress state.
+
+The continuously short benchmark produces a modest **1.37% compound annual growth rate**, but with **11.22% volatility**, a **0.18 Sharpe ratio**, approximately **-30.6% maximum drawdown**, skewness of approximately **-4.0**, and a worst month of approximately **-15.0%**.
+
+The preferred crash-controlled carry strategy improves the full-sample result to approximately **2.07% CAGR**, with **7.46% volatility**, a **0.31 Sharpe ratio**, approximately **-18.4% maximum drawdown**, and a worst month of approximately **-5.3%**. The improvement survives doubled transaction costs, alternative roll conventions, different volatility targets and leave-one-year-out experiments.
+
+However, negative skewness and fat tails remain. Performance is also materially uneven across calendar years. Rather than transforming short volatility into a conventional return stream, regime conditioning primarily reduces exposure during states in which short-volatility losses are disproportionately severe.
+
+A small long-VIX crisis switch marginally improves full-sample risk-adjusted performance and benefits several major stress episodes, but fails to earn positive returns consistently during the predefined stress regime. The stronger empirical conclusion is therefore simpler:
+
+> **Crash avoidance is more reliable than crash prediction.**
+
+# Research Question
+
+The VIX Index measures expected near-term equity-market volatility inferred from S&P 500 option prices, while VIX futures provide an exchange-traded mechanism for expressing views on future VIX levels [@cboeVixMethodology].
+
+The existence of a volatility or variance risk premium provides an economic motivation for systematically taking the opposite side of demand for volatility protection. Research has documented economically meaningful information in differences between implied and realised variance [@bollerslev2009] and in the premium embedded specifically in VIX futures [@cheng2019].
+
+This paper asks:
+
+> **Can volatility carry be harvested systematically through actual VIX futures while reducing the severe left-tail exposure associated with continuously short volatility?**
+
+The focus is not simply return prediction. It is the interaction between expected carry, futures-curve state, volatility regimes, position sizing, contract rolling and tail risk.
+
+# Data and Investability
+
+## VIX and volatility indices
+
+The information set includes VIX, VIX9D, VIX3M, VVIX, S&P 500 realised volatility and monthly VIX futures settlements.
+
+VIX represents approximately 30-day expected volatility derived from S&P 500 option prices. VIX9D represents a shorter implied-volatility horizon, VIX3M a longer horizon, and VVIX provides information about volatility-of-volatility.
+
+## Actual futures contracts
+
+The strategy does not trade spot VIX.
+
+For each date, individual monthly VX futures contracts are retained with contract identity, expiration date, settlement price, volume, open interest and days to expiration.
+
+The realised dataset used for the strategy begins on **2 January 2013** and extends through **2026**, subject to availability of complete historical contract curves.
+
+Missing monthly contract histories are not interpolated. Dates for which the first two monthly contracts cannot be represented reliably are marked as incomplete and do not generate new strategy exposure.
+
+The final executable futures panel contains approximately **2,970 usable contract-aware return observations**.
+
+# Futures Curve Construction
+
+On each complete date, monthly futures are ranked by expiration. The first two contracts are denoted $F_{1,t}$ and $F_{2,t}$.
+
+The front-curve slope is
+
+$$
+Slope_t = \frac{F_{2,t}-F_{1,t}}{F_{1,t}}.
+$$
+
+Positive values correspond to an upward-sloping front curve, while negative values indicate backwardation.
+
+A second pricing measure compares the front future with spot VIX:
+
+$$
+Basis_t = \frac{F_{1,t}-VIX_t}{VIX_t}.
+$$
+
+# Contract Selection and Futures P&L
+
+The strategy normally trades the first monthly VX future and moves to the second contract when the front future has five or fewer days remaining to expiration.
+
+Returns are calculated from the exact contract held. If contract $j$ is held between $t-1$ and $t$, its daily futures return is
+
+$$
+R^{VX}_{t}=\frac{F^{j}_{t}}{F^{j}_{t-1}}-1.
+$$
+
+This prevents artificial returns at roll dates that would arise from comparing different maturities.
+
+The validated futures-return sample exhibits pronounced tail behaviour. Daily contract returns range from approximately **-26.9% to +77.9%**, underscoring why volatility strategies cannot be evaluated adequately using mean return and Sharpe ratio alone.
+
+# Variance-Premium Proxy
+
+A 21-day realised volatility estimator is constructed from daily equity returns:
+
+$$
+RV^{21}_t=\sqrt{252}\operatorname{sd}(r_{t-20},\ldots,r_t).
+$$
+
+The analysis defines a simple variance-premium proxy:
+
+$$
+VRP_t=VIX_t^2-(RV^{21}_t)^2.
+$$
+
+This is deliberately described as a **proxy** rather than a model-free estimate of the expected variance risk premium. The empirical variance-risk-premium literature uses more sophisticated measures of implied and realised variation [@bollerslev2009].
+
+# Volatility Targeting
+
+Raw VIX futures returns are too volatile for meaningful portfolio comparison without a common risk budget. The strategy therefore uses a trailing 21-day VX volatility estimate, $\hat{\sigma}^{VX}_t$.
+
+Exposure is scaled as
+
+$$
+RiskScale_t=\min\left(1,\frac{0.10}{\hat{\sigma}^{VX}_t}\right).
+$$
+
+The primary specification therefore targets approximately **10% annualised portfolio volatility**, subject to a maximum absolute futures exposure of one. All signals observed at $t$ determine target exposure for $t+1$.
+
+# Frozen Strategy Decomposition
+
+Eight strategy specifications are defined using the same futures engine, risk scaling and execution assumptions.
+
+## Always Short
+
+The benchmark continuously sells VX whenever execution is permitted:
+
+$$
+s_t=-1.
+$$
+
+## Contango Only
+
+The strategy sells VX only when
+
+$$
+F_{2,t}>F_{1,t}.
+$$
+
+## Scaled Carry
+
+Short exposure increases with the magnitude of front-curve contango:
+
+$$
+s_t=-\operatorname{clip}\left(\frac{Slope_t}{0.10},0,1\right).
+$$
+
+## Variance-Premium Proxy
+
+The strategy sells VX when
+
+$$
+VRP_t>0.
+$$
+
+## Carry Plus VRP
+
+Short exposure requires both $Slope_t>0$ and $VRP_t>0$.
+
+## Carry Plus Volatility Regime
+
+The strategy additionally requires
+
+$$
+VIX_t<VIX3M_t
+$$
+
+and a trailing 252-day VVIX z-score no greater than one.
+
+## Carry Plus Crash Control
+
+The preferred specification adds
+
+$$
+VIX9D_t\leq VIX_t.
+$$
+
+Thus short volatility exposure requires
+
+$$
+Slope_t>0,\quad VRP_t>0,\quad VIX_t<VIX3M_t,\quad VIX9D_t\leq VIX_t,
+$$
+
+and
+
+$$
+Z_{252}(VVIX_t)\leq1.
+$$
+
+## Crash-Control Long Switch
+
+The final specification may take a small positive volatility position when
+
+$$
+Slope_t<0,\quad VIX9D_t>VIX_t,\quad VIX_t>VIX3M_t,
+$$
+
+and
+
+$$
+Z_{252}(VVIX_t)>1.
+$$
+
+Maximum long-volatility exposure is capped at $+0.25$.
+
+# Strategy Results
+
+![Frozen volatility strategy decomposition](../output/figures/main/01_strategy_decomposition.png){#fig-decomposition width=95%}
+
+## Always-Short Benchmark
+
+The continuously short benchmark generates approximately **1.37% CAGR**, **11.22% annualised volatility**, a **0.18 Sharpe ratio**, **0.21 Sortino ratio**, **-30.57% maximum drawdown**, **-4.00 skewness**, **49.1 excess kurtosis**, **-2.02% 95% expected shortfall**, a **-12.68% worst day**, and a **-14.95% worst month**. The maximum drawdown lasts approximately **1,363 trading days**.
+
+The benchmark therefore provides only modest average compensation for an unusually asymmetric risk profile.
+
+![Naive short volatility versus crash-controlled carry](../output/figures/main/02_nav_comparison.png){#fig-nav width=95%}
+
+![Drawdown comparison](../output/figures/main/03_drawdown_comparison.png){#fig-drawdown width=95%}
+
+## Contango and Carry Filters
+
+Restricting short exposure to contango periods improves the return distribution. The contango-only strategy increases CAGR to approximately **1.64%**, reduces volatility to approximately **9.78%**, and lowers maximum drawdown to approximately **-17.8%**.
+
+However, the distribution remains heavily negatively skewed, with skewness of approximately **-3.16** and excess kurtosis above **32**.
+
+Scaled carry reduces volatility and maximum drawdown further, but its CAGR falls to approximately **0.91%**. Much of the risk reduction reflects lower average exposure rather than stronger timing.
+
+## Variance-Premium Proxy
+
+The simple variance-premium proxy performs poorly as a standalone timing signal. Its approximately **0.17 Sharpe ratio**, **-27.9% maximum drawdown**, and **-12.7% worst day** are close to the unconditional benchmark.
+
+This does not reject the broader variance-risk-premium literature. It shows instead that the deliberately simple proxy used here does not constitute an effective standalone futures timing rule.
+
+# Main Result: Regime-Conditioned Carry
+
+Adding volatility-curve and volatility-of-volatility conditions materially changes the strategy's risk profile.
+
+`CarryPlusVolRegime` produces approximately **2.07% CAGR**, **8.23% volatility**, a **0.29 Sharpe ratio**, **-20.2% maximum drawdown**, **-2.30 skewness**, and a **-6.35% worst day**.
+
+The preferred `CarryPlusCrashControl` specification produces approximately:
+
+- **2.07% CAGR**;
+- **7.46% volatility**;
+- **0.31 Sharpe ratio**;
+- **0.39 Sortino ratio**;
+- **-18.44% maximum drawdown**;
+- **-2.67 skewness**;
+- **23.7 excess kurtosis**;
+- **-1.40% 95% expected shortfall**;
+- **-6.35% worst day**;
+- **-5.26% worst month**.
+
+Average absolute exposure is approximately **7.9%** of portfolio capital.
+
+![Return, volatility and drawdown across frozen strategies](../output/figures/main/04_risk_return.png){#fig-risk-return width=95%}
+
+Relative to continuously short VX, the strategy has higher CAGR despite materially less exposure, lower volatility and substantially less severe tail losses.
+
+The strategy does not eliminate short-volatility risk. It remains negatively skewed and fat-tailed. The empirical improvement comes primarily from avoiding exposure during unfavourable volatility states.
+
+# The Long-Volatility Extension
+
+The asymmetric long-switch specification produces approximately **2.23% CAGR**, **7.54% annualised volatility**, a **0.33 Sharpe ratio**, **0.41 Sortino ratio**, **-18.80% maximum drawdown**, and **-2.50 skewness**.
+
+The improvements relative to crash control alone are modest. Maximum drawdown and worst month are slightly worse, while turnover and transaction costs increase. The long-switch specification is therefore retained as a diagnostic extension rather than selected as the preferred strategy.
+
+# Implementation Robustness
+
+## Volatility Target
+
+The primary specification is tested at annual volatility targets of 5%, 10% and 15%.
+
+At the frozen five-DTE roll and baseline transaction costs, the primary strategy produces approximately:
+
+- **1.10% CAGR and -9.5% maximum drawdown** at a 5% target;
+- **2.07% CAGR and -18.4% maximum drawdown** at a 10% target;
+- **2.90% CAGR and -26.7% maximum drawdown** at a 15% target.
+
+Sharpe and Sortino ratios remain essentially unchanged as the target increases. The 10% target is retained because it represents the pre-specified baseline rather than because it maximises realised performance.
+
+## Transaction Costs
+
+Doubling one-way transaction costs from two to four basis points weakens but does not eliminate the result. At the baseline 10% target and five-DTE roll, the primary strategy's Sharpe ratio declines from approximately **0.31 to 0.29**, while CAGR remains positive at approximately **1.93%**.
+
+## Roll Timing
+
+Rolling at three, five and seven DTE produces positive results under all tested risk and cost combinations.
+
+At the 10% target and two-basis-point assumption, primary-strategy Sharpe ratios are approximately **0.29**, **0.31** and **0.33** at three, five and seven DTE respectively.
+
+The seven-DTE implementation performs best ex post, but the five-DTE convention remains the primary specification because roll timing was frozen before the robustness comparison.
+
+![Implementation robustness of the primary strategy](../output/figures/main/07_parameter_robustness.png){#fig-parameter width=80%}
+
+# Calendar-Year Stability
+
+![Crash-controlled carry by calendar year](../output/figures/main/05_calendar_year.png){#fig-calendar width=95%}
+
+Performance is strongly heterogeneous across years.
+
+The primary strategy is positive in 2013–2017, 2020, 2021, 2023 and 2025, but negative in 2018, 2019, 2022, 2024 and 2026.
+
+The strongest year is 2017, with approximately **18.8% CAGR** and a Sharpe ratio above **2.1**. The weakest results occur in 2024 and 2026, with CAGRs of approximately **-6.4%** and **-9.9%** respectively.
+
+The strategy should therefore not be interpreted as a stable annual-return process.
+
+# Leave-One-Year-Out Robustness
+
+![Leave-one-year-out robustness](../output/figures/main/06_leave_one_year_out.png){#fig-loyo width=95%}
+
+Every leave-one-year-out experiment retains a positive full-sample CAGR.
+
+For the primary strategy, CAGR ranges from approximately **0.87% to 2.95%**, with a median of approximately **2.13%**. Sharpe ranges from approximately **0.15 to 0.43**, with a median near **0.32**.
+
+The weakest result occurs when 2017 is excluded, when CAGR falls to approximately **0.87%** and Sharpe to approximately **0.15**.
+
+Thus 2017 contributes substantially to the apparent strength of the strategy, but no individual year is necessary for the aggregate return to remain positive.
+
+# Stress-State Attribution
+
+The predefined stress state occurs on approximately **140 observations**.
+
+During normal states, the primary strategy is active selectively and produces approximately **2.85% CAGR**, **7.52% annualised volatility**, and a **0.41 Sharpe ratio**.
+
+During predefined stress observations, the primary strategy is almost entirely flat. Only a handful of days retain residual short exposure, primarily because of the one-day execution lag surrounding state transitions.
+
+The strategy therefore earns its return predominantly by selectively selling volatility during normal carry-favourable states rather than by making directional forecasts during crises.
+
+# Crisis Attribution
+
+Stress episodes are identified directly from the frozen state definition. No historical crisis dates are manually selected.
+
+![Largest data-defined volatility stress episodes](../output/figures/main/08_stress_episodes.png){#fig-stress width=90%}
+
+The most severe data-defined episode occurs from **24 February to 7 April 2020**, when peak VIX reaches approximately **82.7**, the front futures curve becomes deeply inverted and VVIX rises above **200**.
+
+The primary crash-control strategy is flat through this episode and records approximately zero strategy return.
+
+The same broad behaviour appears across several other large stress episodes, including episodes with peak VIX levels above 50 and 40. The crash-control rule generally withdraws short-volatility exposure rather than attempting to forecast the subsequent path of volatility.
+
+There are smaller episodes in which short exposure persists briefly after stress begins, producing losses of roughly **2% to 3%**. These cases highlight the unavoidable consequence of the one-day execution lag: a regime filter cannot remove exposure before the information identifying the state is observed.
+
+# Can the Strategy Profit From Crises?
+
+The long-switch extension provides a direct test.
+
+During the February–April 2020 stress episode it earns approximately **+2.74%**. It also earns positive returns during several other severe episodes, including the February 2018 volatility shock.
+
+Performance is nevertheless inconsistent. The long switch loses during several other stress episodes, including episodes in 2019, 2024 and 2026. Across the full predefined stress state, the long-switch strategy remains negative.
+
+By the time backwardation, short-end inversion and elevated volatility-of-volatility jointly identify severe stress, much of the initial volatility repricing may already have occurred. Buying volatility at that point can leave the investor exposed to subsequent mean reversion.
+
+The analysis therefore does not support the stronger proposition that a contemporaneous crisis-state filter reliably predicts further increases in VX futures.
+
+# Crash Avoidance Versus Crash Prediction
+
+The central empirical distinction is between two objectives.
+
+**Crash avoidance** asks whether the strategy can stop selling volatility when the compensation-to-risk relationship becomes unfavourable. The evidence supports this mechanism.
+
+**Crash prediction** asks whether the same state variables identify profitable opportunities to buy volatility after stress has already become visible. The evidence is substantially weaker.
+
+The preferred strategy is consequently the simpler rule:
+
+> **Sell volatility selectively during favourable carry regimes and move flat during detected stress.**
+
+The long-volatility switch is useful as a research diagnostic, but is not retained as the primary specification.
+
+# Limitations
+
+Several limitations materially constrain inference.
+
+First, historical VX contract coverage is incomplete in a small number of periods. The analysis explicitly removes affected futures-curve observations rather than interpolating them, but this reduces available sample size.
+
+Second, portfolio exposures are expressed as volatility-targeted return-on-capital weights rather than discrete integer futures contracts for a specified account size. Actual implementation would require contract rounding, initial and variation margin management and explicit collateral assumptions.
+
+Third, the transaction-cost model is deliberately simple. It does not reconstruct historical bid-ask spreads or market impact.
+
+Fourth, the variance-premium measure is a proxy based on VIX squared minus trailing realised variance. It should not be interpreted as the model-free variance risk premium used in the academic literature.
+
+Fifth, regime variables are contemporaneous. A one-day signal lag is imposed, but rapid volatility shocks can occur before the strategy has time to remove an existing short position.
+
+Finally, the results remain negatively skewed and materially path-dependent. Regime conditioning reduces the severity of short-volatility risk; it does not eliminate it.
+
+# Conclusion
+
+Continuously selling VIX futures provides a poor unconditional trade-off between modest return and severe tail exposure. A simple contango filter improves the distribution, but substantial negative skewness remains. A standalone historical variance-premium proxy contributes comparatively little.
+
+The main improvement comes from combining volatility carry with information about the futures curve, implied-volatility term structure, short-end volatility and volatility-of-volatility.
+
+The preferred crash-controlled strategy generates a higher CAGR than the unconditional short-VX benchmark while substantially reducing volatility, maximum drawdown, expected shortfall, worst-day losses and worst-month performance.
+
+These improvements survive higher transaction costs, alternative roll conventions, different risk targets and leave-one-year-out tests. At the same time, performance remains heterogeneous across calendar years and the resulting return distribution remains negatively skewed and fat-tailed.
+
+An asymmetric long-volatility extension improves several major stress episodes and modestly increases full-sample risk-adjusted performance, but does not earn positive returns consistently during the predefined stress state.
+
+The evidence therefore supports a restrained conclusion:
+
+> **The principal value of volatility-regime conditioning lies in deciding when not to sell volatility, rather than in predicting when to buy it.**
+
+Or, more simply:
+
+> **Crash avoidance is more reliable than crash prediction.**
+
+# Appendices {.unnumbered}
+
+## Primary Strategy Exposure
+
+![Primary strategy applied exposure](../output/figures/appendix/A1_exposure.png){width=95%}
+
+## VX Front-Curve Slope
+
+![VX front-curve slope](../output/figures/appendix/A2_curve_slope.png){width=95%}
+
+## Variance-Premium Proxy
+
+![Variance-risk-premium proxy](../output/figures/appendix/A3_vrp_proxy.png){width=95%}
+
+# Reproducibility {.unnumbered}
+
+The research pipeline separates raw data retrieval, contract-level futures storage, curve validation, contract-aware futures P&L, signal construction, volatility targeting, frozen strategy decomposition, robustness testing, stress attribution and publication graphics.
+
+Raw market-data files do not need to be committed to the repository. Processed results can be regenerated from the source-data interfaces subject to the applicable data-provider terms.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Disclaimer {.unnumbered}
+
+This paper is a quantitative research demonstration. It does not constitute investment advice or a recommendation to trade VIX futures, options or any other security or derivative. VIX derivatives can exhibit substantial volatility and losses. Historical results do not guarantee future performance.

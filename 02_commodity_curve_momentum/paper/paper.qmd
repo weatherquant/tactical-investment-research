@@ -1,7 +1,7 @@
 ---
 title: "Carry-Conditioned Curve Reversal"
 subtitle: "A Controlled Long/Short Commodity Futures Experiment"
-author: "Jason"
+author: "Jason West, Chief Statistician, Bureau of Meteorology, Brisbane Australia"
 date: last-modified
 format:
   html:

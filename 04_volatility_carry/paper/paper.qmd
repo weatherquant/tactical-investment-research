@@ -1,7 +1,7 @@
 ---
 title: "Volatility Carry Without the Blow-Up"
 subtitle: "Regime-Conditioned Trading in the VIX Futures Curve"
-author: "Jason"
+author: "Jason West, Chief Statistician, Bureau of Meteorology, Brisbane Australia"
 date: last-modified
 format:
   html:

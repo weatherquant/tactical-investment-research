@@ -1,0 +1,475 @@
+---
+title: "The Cost of Protection"
+subtitle: "Designing Systematic Option Overlays for Equity Portfolios"
+author: "Jason"
+date: last-modified
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    number-sections: true
+    number-depth: 2
+    embed-resources: true
+    self-contained-math: true
+    smooth-scroll: true
+execute:
+  echo: false
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+# Executive Summary {.unnumbered}
+
+Portfolio insurance is usually evaluated by asking whether a protected portfolio loses less during a crash. That question is incomplete. Protection has an economic cost, whether paid explicitly through option premium or implicitly through surrendered upside. This paper therefore asks a different question: **how much meaningful downside protection is obtained for each unit of long-run equity growth surrendered?**
+
+The analysis uses observed Cboe option-strategy benchmark index histories rather than simulated historical option prices. Seven systematic option overlays are compared with SPY on a common daily sample: an at-the-money buy-write (BXM), cash-secured put-write (PUT), 5% out-of-the-money protective put (PPUT), 95-110 collar (CLL), zero-cost put-spread collar (CLLZ), 2% out-of-the-money buy-write (BXY), and 30-delta buy-write (BXMD).
+
+The primary common sample runs from **26 August 2008 through 4 December 2026**, after three dates containing unexplained published-index level discontinuities are removed symmetrically from all series. The raw source files are preserved unchanged and exclusion sensitivity is reported separately.
+
+The unhedged equity benchmark produces the highest compound return, approximately **12.22% per year**, but also approximately **19.65% volatility**, a **-46.95% maximum drawdown**, and **-3.03% 95% expected shortfall**.
+
+The 5% OTM protective-put benchmark retains approximately **9.76% CAGR** while reducing volatility to **13.58%**, maximum drawdown to **-27.31%**, and expected shortfall to **-1.96%**. The 95-110 collar reduces absolute risk further, with **12.03% volatility**, a **-23.49% maximum drawdown**, and **-1.75% expected shortfall**, but its CAGR falls to approximately **7.95%**.
+
+When protection is scaled by the long-run CAGR surrendered relative to SPY, PPUT provides the strongest full-sample protection efficiency. CLL provides the strongest absolute and most consistent drawdown control, but at materially greater opportunity cost.
+
+The results also show that portfolio insurance is path-dependent. PPUT performs particularly well in rapid, severe crashes and preserves more participation in subsequent recoveries. CLL provides more consistent loss limitation, but its short-call component can restrict recovery participation. During persistent bull markets, both protection strategies can be economically expensive.
+
+The paper's central conclusion is therefore:
+
+> **The best hedge is not necessarily the one that minimises losses. It is the one that delivers the required protection at an acceptable cost in surrendered portfolio growth.**
+
+# Research Question
+
+Systematic option overlays alter the distribution of equity returns in structurally different ways. Protective puts purchase convex downside exposure. Collars partly finance that protection by selling upside. Buy-write strategies receive option premium in exchange for capped upside and short-convexity exposure. Put-write strategies earn premium while assuming downside liability.
+
+Cboe describes protective puts as a stock portfolio combined with index puts intended to limit downside risk. It describes collars as combining a stock portfolio, long puts and short calls, with call premium helping offset put cost at the expense of upside participation [@cboeProtection].
+
+This paper asks:
+
+> **Which systematic option overlays deliver the most economically useful portfolio protection after accounting for the long-run equity return surrendered to obtain that protection?**
+
+The analysis separates three related but distinct concepts:
+
+1. **absolute protection**: how much an overlay reduces volatility, drawdown and tail loss;
+2. **protection efficiency**: how much risk reduction is obtained per unit of CAGR surrendered;
+3. **path-dependent protection**: whether the same overlay remains effective across different drawdown and recovery environments.
+
+# Data and Observed Benchmark Strategies
+
+## Cboe option-strategy indices
+
+The study uses published historical levels for seven Cboe option-strategy benchmark indices. These are hypothetical benchmark portfolios rather than realised investor accounts. Their use avoids fabricating historical option prices while allowing observed strategy-index behaviour to be studied.
+
+The principal protection benchmarks are PPUT and CLL. Cboe states that PPUT represents an S&P 500 portfolio with a monthly 5% OTM SPX protective put [@cboeProtection]. Cboe describes collars as using long protective puts and short OTM calls to reduce hedging cost while accepting an upside cap [@cboeHedging].
+
+The income-oriented comparison set includes buy-write and put-write benchmarks. Cboe's BXM methodology defines a hypothetical covered S&P 500 portfolio with successive one-month at-the-money short SPX calls [@cboeBuyWrite].
+
+The zero-cost put-spread collar and alternative covered-call benchmarks provide additional payoff structures with different degrees of downside retention and upside participation.
+
+## Equity comparator
+
+SPY adjusted prices provide the investable equity comparator. The common analysis therefore asks how each published option-overlay benchmark behaves relative to the equity exposure an investor could have held without the overlay.
+
+# Data Audit and Common Sample
+
+A strategy comparison is meaningful only if each strategy is observed over identical dates. The primary common sample begins on **26 August 2008**, the first date for which all seven option benchmarks and SPY are jointly available, and ends on **4 December 2026**.
+
+Initial inspection identified three unexplained discontinuities in the public benchmark histories:
+
+- CLL on 16 October 2009;
+- BXY on 11 March 2013;
+- BXY on 12 March 2013.
+
+The BXY observations form an extreme down-up pair that largely reverses over the two dates. The CLL observation produces a persistent one-day level shift. These observations materially distort volatility, skewness and kurtosis.
+
+The raw data are not changed, rescaled or interpolated. Instead, the three dates are removed from **every series** in the common comparison so that identical-date integrity is maintained. An exclusion-sensitivity analysis compares the raw and documented-exclusion panels.
+
+After exclusions, the primary panel contains **4,548 dates** and **4,547 finite daily return observations** per strategy.
+
+# Return and Risk Measurement
+
+Daily log return is calculated from published index levels:
+
+$$
+r_{i,t}=\log\left(\frac{P_{i,t}}{P_{i,t-1}}\right).
+$$
+
+Performance is evaluated using:
+
+- compound annual growth rate;
+- annualised volatility;
+- Sharpe and Sortino ratios;
+- maximum drawdown;
+- drawdown duration;
+- skewness and excess kurtosis;
+- 95% Value at Risk;
+- 95% expected shortfall;
+- worst day;
+- worst month;
+- upside and downside capture.
+
+No strategy is selected using these statistics before the full comparison is completed.
+
+# Full-Sample Results
+
+![Observed option-overlay benchmark wealth](../output/figures/main/01_wealth_paths.png){#fig-wealth width=95%}
+
+SPY produces approximately:
+
+- **12.22% CAGR**;
+- **19.65% annualised volatility**;
+- **0.69 Sharpe ratio**;
+- **-46.95% maximum drawdown**;
+- **-3.03% 95% expected shortfall**;
+- **-22.08% worst month**.
+
+Every evaluated option overlay sacrifices some long-run return relative to SPY. Protection therefore does not appear as a free improvement to the equity portfolio.
+
+![Drawdowns of equity and principal overlay benchmarks](../output/figures/main/02_drawdowns.png){#fig-drawdowns width=95%}
+
+## Protective put
+
+PPUT produces approximately:
+
+- **9.76% CAGR**;
+- **13.58% volatility**;
+- **0.75 Sharpe ratio**;
+- **1.09 Sortino ratio**;
+- **-27.31% maximum drawdown**;
+- **-1.96% expected shortfall**;
+- **-5.59% worst day**;
+- **-9.80% worst month**.
+
+Relative to SPY, it surrenders approximately **2.46 percentage points of annual CAGR**, while reducing maximum drawdown by approximately **19.65 percentage points** and expected-shortfall severity by approximately **1.07 percentage points**.
+
+## Collar
+
+CLL produces approximately:
+
+- **7.95% CAGR**;
+- **12.03% volatility**;
+- **0.70 Sharpe ratio**;
+- **1.00 Sortino ratio**;
+- **-23.49% maximum drawdown**;
+- **-1.75% expected shortfall**;
+- **-6.82% worst day**;
+- **-10.71% worst month**.
+
+CLL therefore delivers stronger absolute risk reduction than PPUT, but sacrifices approximately **4.27 percentage points of annual CAGR** relative to SPY.
+
+## Income overlays
+
+BXM and PUT materially reduce volatility relative to SPY but retain substantial downside. Their CAGRs are approximately **6.30%** and **7.39%**, while maximum drawdowns remain approximately **-37.65%** and **-35.52%**, respectively.
+
+These benchmarks are better interpreted as income-oriented substitutions for equity exposure than as dedicated convex tail hedges.
+
+## Other structured overlays
+
+CLLZ, BXY and BXMD retain more equity participation than the most defensive overlays, but their full-sample maximum drawdowns remain above 40%. Their protection against severe losses is correspondingly limited.
+
+# The Growth-Protection Frontier
+
+![Growth surrendered versus drawdown protection](../output/figures/main/03_growth_protection_frontier.png){#fig-frontier width=90%}
+
+The key economic trade-off is not simply risk versus return. It is the amount of protection obtained for the return surrendered.
+
+For each overlay $i$, define CAGR sacrifice as
+
+$$
+C_i=CAGR_{SPY}-CAGR_i.
+$$
+
+Expected-shortfall reduction is
+
+$$
+\Delta ES_i=|ES_{SPY}|-|ES_i|,
+$$
+
+and maximum-drawdown reduction is
+
+$$
+\Delta DD_i=|MDD_{SPY}|-|MDD_i|.
+$$
+
+Protection-efficiency measures are therefore
+
+$$
+PER^{ES}_i=\frac{\Delta ES_i}{C_i}
+$$
+
+and
+
+$$
+PER^{DD}_i=\frac{\Delta DD_i}{C_i},
+$$
+
+provided $C_i>0$.
+
+These ratios are descriptive opportunity-cost measures. They are not estimates of option premium paid or future hedge efficiency.
+
+# Protection Efficiency
+
+![Drawdown reduction per unit of CAGR sacrificed](../output/figures/main/04_drawdown_efficiency.png){#fig-efficiency width=85%}
+
+PPUT has the highest full-sample protection efficiency.
+
+Its approximate measures are:
+
+- expected-shortfall efficiency: **0.43**;
+- drawdown efficiency: **7.98**;
+- worst-month efficiency: **4.98**.
+
+CLL provides larger absolute reductions in volatility, expected shortfall and maximum drawdown, but its larger CAGR sacrifice reduces the corresponding efficiency measures to approximately:
+
+- expected-shortfall efficiency: **0.30**;
+- drawdown efficiency: **5.49**;
+- worst-month efficiency: **2.66**.
+
+The distinction is economically important. An investor seeking the lowest absolute drawdown may prefer CLL, whereas an investor seeking a stronger balance between retained growth and tail-loss reduction may prefer PPUT.
+
+# Upside and Downside Capture
+
+PPUT captures approximately **76.1%** of both SPY upside and downside on the daily capture measure. CLL captures approximately **63.3% of upside** and **63.4% of downside**.
+
+Most overlays exhibit similar proportional reduction in everyday upside and downside participation. Consequently, simple daily capture efficiency provides comparatively little discrimination among strategies.
+
+The more important differences emerge in the tails: severe down days, maximum drawdowns, worst months and complete crash-recovery paths.
+
+# Severe Down Days
+
+![Average return when SPY loses at least 2%](../output/figures/main/06_severe_down_days.png){#fig-severe width=85%}
+
+There are **187 days** in the primary sample on which SPY loses at least 2%.
+
+Average returns on those days are approximately:
+
+- SPY: **-3.27%**;
+- BXM: **-2.43%**;
+- PUT: **-2.31%**;
+- PPUT: **-1.82%**;
+- CLL: **-1.44%**;
+- CLLZ: **-2.58%**;
+- BXY: **-2.71%**;
+- BXMD: **-2.89%**.
+
+CLL therefore provides the strongest average protection against large daily equity declines. PPUT also materially attenuates severe down days while preserving greater long-run growth.
+
+# Data-Defined Drawdown Episodes
+
+Crisis periods are not manually selected. A drawdown episode begins once SPY falls at least 10% from its running wealth peak. Attribution begins at the preceding peak and continues until SPY recovers that high-water mark, or to the sample end for an unrecovered episode.
+
+This produces **nine data-defined drawdown episodes** in the primary sample.
+
+![Drawdown protection across data-defined episodes](../output/figures/main/05_episode_heatmap.png){#fig-episodes width=95%}
+
+CLL improves maximum drawdown relative to SPY in all nine episodes. PPUT improves drawdown in eight of nine.
+
+Median drawdown reductions are approximately:
+
+- PPUT: **5.11 percentage points**;
+- CLL: **6.00 percentage points**.
+
+Mean reductions are approximately:
+
+- PPUT: **7.16 percentage points**;
+- CLL: **8.66 percentage points**.
+
+This confirms that CLL is the more consistent absolute drawdown reducer.
+
+# Crisis Paths and Recovery Participation
+
+Protection during the decline is only one part of the investor experience. The recovery stage can materially alter the economics of an overlay.
+
+`EpisodeReturn` is therefore interpreted as the **peak-to-SPY-recovery return**: the overlay's cumulative return from SPY's preceding high-water mark until SPY has regained that level.
+
+## Financial-crisis cycle
+
+From the August 2008 common-sample peak through SPY recovery in December 2010:
+
+- SPY maximum drawdown: approximately **-46.95%**;
+- PPUT: approximately **-27.31%**;
+- CLL: approximately **-23.49%**.
+
+By SPY's recovery date, cumulative returns from the common-sample peak are approximately:
+
+- SPY: **+1.29%**;
+- PPUT: **+11.04%**;
+- CLL: **+4.30%**.
+
+Both structures materially reduce drawdown, while PPUT retains more of the subsequent rebound.
+
+## 2020 episode
+
+From 19 February 2020 through SPY recovery on 10 August 2020:
+
+- SPY maximum drawdown: approximately **-33.72%**;
+- PPUT: approximately **-11.79%**;
+- CLL: approximately **-14.86%**.
+
+Peak-to-SPY-recovery returns are approximately:
+
+- SPY: **+0.68%**;
+- PPUT: **+15.37%**;
+- CLL: **+5.93%**.
+
+PPUT is especially effective in this rapid decline-and-recovery path.
+
+## 2022 episode
+
+From January 2022 through SPY recovery in December 2023:
+
+- SPY maximum drawdown: approximately **-24.50%**;
+- PPUT: approximately **-22.14%**;
+- CLL: approximately **-17.13%**.
+
+By SPY's recovery date, PPUT remains approximately **-5.62%** below its starting value and CLL approximately **-0.73%** below, despite SPY being positive over the defined interval.
+
+The result illustrates the cumulative cost of repeatedly purchasing protection or capping upside during an extended decline and recovery.
+
+# Insurance Is Path-Dependent
+
+Cboe notes that option-protection benchmark performance can vary with path and timing because option positions are established at specified points in the month [@cboeProtection]. The empirical results here reinforce that observation.
+
+During 2015-2016, PPUT's drawdown is slightly worse than SPY's despite purchasing protection. During the rapid 2020 decline, however, PPUT dramatically improves drawdown and subsequently participates in the rebound.
+
+A systematic protective-put programme therefore does not create a permanent portfolio floor across successive monthly option cycles. Its effectiveness depends on the timing, magnitude and persistence of the underlying decline relative to option strikes and roll dates.
+
+# Subperiod Robustness
+
+## 2008-2012
+
+SPY and PPUT deliver similar CAGRs of approximately **5.21%** and **5.13%**, respectively, but PPUT reduces maximum drawdown from approximately **-46.95% to -27.31%**.
+
+CLL lowers drawdown further to approximately **-23.49%**, but its CAGR falls to approximately **0.99%**.
+
+In this environment, PPUT provides unusually strong protection with little observed CAGR sacrifice.
+
+## 2013-2017
+
+The opportunity cost of insurance is clearest in this strong equity period:
+
+- SPY CAGR: approximately **16.10%**;
+- PPUT: **11.77%**;
+- CLL: **9.80%**.
+
+SPY's maximum drawdown is approximately **-13.02%**, while PPUT's is slightly worse at approximately **-14.82%**. Repeated purchase of protection was not compensated by a sufficiently severe decline during this subperiod.
+
+## 2018-2022
+
+Both protection strategies perform more favourably:
+
+- SPY maximum drawdown: **-33.72%**;
+- PPUT: **-22.14%**;
+- CLL: **-17.23%**.
+
+CLL produces the highest Sharpe ratio of the three, approximately **0.66**, compared with approximately **0.61** for PPUT and **0.52** for SPY.
+
+## 2023-2026
+
+SPY again delivers the highest CAGR, approximately **19.34%**, compared with **14.61%** for PPUT and **12.52%** for CLL.
+
+PPUT and CLL produce similar maximum drawdowns near **-13%**, but PPUT retains materially more annualised growth.
+
+# Extended-Sample Robustness
+
+The primary common sample begins after part of the 2007-2009 equity decline has already occurred. An extended analysis beginning on 3 January 2007 is therefore reported for strategies available over the earlier period, excluding CLL.
+
+In the extended sample:
+
+- SPY CAGR: approximately **10.62%**;
+- PPUT CAGR: approximately **7.97%**;
+- SPY maximum drawdown: approximately **-55.19%**;
+- PPUT maximum drawdown: approximately **-41.96%**;
+- PPUT expected shortfall remains near **-1.98%**.
+
+The larger maximum drawdowns reflect the earlier starting point and inclusion of more of the pre-crisis equity peak. The expected-shortfall comparison is much more stable across the two samples.
+
+This distinction demonstrates why maximum drawdown should not be interpreted independently of the sample path.
+
+# Published-Index Discontinuity Sensitivity
+
+The documented exclusions materially affect higher moments for CLL and BXY.
+
+For CLL, using the raw published history produces approximately:
+
+- **-2.90 skewness**;
+- **92.6 excess kurtosis**;
+- **-19.82% worst day**.
+
+With the documented common-date exclusion, these become approximately:
+
+- **+0.35 skewness**;
+- **20.3 excess kurtosis**;
+- **-6.82% worst day**.
+
+For BXY, raw-history skewness of approximately **+2.68** and excess kurtosis near **205** change to approximately **-0.65** and **21.7** after excluding the documented down-up level disturbance.
+
+The analysis therefore treats anomaly auditing as part of risk measurement rather than as a cosmetic data-cleaning step. Raw files remain unchanged and the exclusions are disclosed explicitly.
+
+# Limits of the Analysis
+
+Several limitations constrain interpretation.
+
+First, the Cboe strategy indices are hypothetical benchmarks. They are not realised investor accounts and should not be interpreted as actual historical fills, taxes, commissions, margin outcomes or capacity estimates.
+
+Second, the study does not reconstruct historical option chains. Consequently, CAGR sacrifice is an opportunity-cost measure, not a direct decomposition of realised option premium, bid-ask spread or execution cost.
+
+Third, maximum drawdown is highly sensitive to the sample starting point. This is explicitly demonstrated by the primary and extended samples.
+
+Fourth, monthly option rolls create path dependence. The same market drawdown can produce different protection depending on when it occurs relative to strike selection and option expiration.
+
+Fifth, descriptive protection-efficiency ratios can become unstable when their denominator is very small. Episode-level ratios are therefore interpreted together with the underlying drawdown reduction and recovery-lag cost rather than ranked mechanically.
+
+Finally, historical benchmark performance cannot establish that the same protection-growth trade-off will persist in future option-pricing regimes.
+
+# Conclusion
+
+Systematic option overlays materially reshape equity risk, but none of the observed strategies provides free protection.
+
+Covered-call and put-write benchmarks reduce volatility and ordinary downside participation but retain significant crash exposure. Their economic role is better characterised as income generation or lower-beta equity substitution than as tail insurance.
+
+Dedicated protection strategies behave differently. The 95-110 collar provides the strongest absolute and most consistent drawdown control across the primary sample, including improved maximum drawdown in all nine data-defined episodes. That protection is purchased through substantial surrender of equity upside.
+
+The 5% OTM protective-put strategy provides a better full-sample balance between retained equity growth and tail-risk reduction. It has the highest drawdown-, expected-shortfall-, and worst-month protection efficiency among the evaluated overlays. It is particularly effective in rapid severe declines such as 2020, while retaining materially greater participation in subsequent equity recoveries than the collar.
+
+Neither strategy dominates in every market path. Protective puts can be expensive during sustained bull markets or moderate drawdowns, and collars can lag materially during strong recoveries.
+
+The result is therefore not that one option payoff is universally optimal. It is that portfolio insurance should be evaluated as an explicit economic exchange:
+
+$$
+\text{Protection received}
+\quad\text{versus}\quad
+\text{growth surrendered}.
+$$
+
+For the observed sample studied here, PPUT offers the most efficient trade-off, while CLL offers the strongest absolute loss limitation.
+
+> **The cost of protection is not simply the option premium. It is the portfolio growth surrendered to reshape the distribution of future losses.**
+
+# Reproducibility {.unnumbered}
+
+The research pipeline separates:
+
+1. public benchmark retrieval;
+2. data-availability audit;
+3. common-date construction;
+4. documented anomaly exclusions;
+5. return and tail-risk measurement;
+6. data-defined drawdown attribution;
+7. insurance-efficiency analysis;
+8. sample and subperiod robustness;
+9. publication graphics.
+
+Raw downloaded benchmark files are preserved separately from processed analytical objects. Documented exclusions are stored as an explicit audit table.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+# Disclaimer {.unnumbered}
+
+This paper is a quantitative research demonstration. It does not constitute investment advice or a recommendation to trade options, option strategies, ETFs or any other security. Options involve risk and may not be suitable for all investors. Historical benchmark results do not guarantee future performance.

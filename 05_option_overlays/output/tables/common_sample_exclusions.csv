@@ -1,0 +1,4 @@
+"Date","Series","Reason","Treatment"
+2009-10-16,"CLL","Unexplained published-index level discontinuity: 592.60 on 2009-10-15 to 475.17 on 2009-10-16.","Date excluded from every series in the common sample; raw Cboe source retained unchanged."
+2013-03-11,"BXY","Unexplained temporary published-index level disturbance; daily return approximately -25.58%.","Date excluded from every series in both comparison samples; raw Cboe source retained unchanged."
+2013-03-12,"BXY","Reversal of the unexplained 2013-03-11 BXY disturbance; daily return approximately +34.56%.","Date excluded from every series in both comparison samples; raw Cboe source retained unchanged."

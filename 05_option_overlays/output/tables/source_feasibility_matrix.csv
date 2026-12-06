@@ -1,0 +1,5 @@
+"Dataset","IntendedUse","Source","PublicDownload","RepositoryTreatment"
+"Published strategy index levels","Observed benchmark returns","Cboe public historical index CSVs","Yes, subject to endpoint availability","Download script; do not assume redistribution rights"
+"Detailed option constituents and roll inputs","Exact benchmark replication and roll attribution","Cboe DataShop","No; commercial product","Do not redistribute"
+"Historical option quotes/trades/IV/Greeks","Independent option-level replication/model validation","Cboe DataShop or another licensed vendor","No; detailed history is commercial","Do not redistribute"
+"Underlying equity proxy","Investable unhedged comparator","Yahoo Finance via yfhist","Yes","Download script; check upstream terms"

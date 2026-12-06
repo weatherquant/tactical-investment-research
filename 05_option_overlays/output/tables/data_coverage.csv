@@ -1,0 +1,9 @@
+"Symbol","Description","Status","FirstDate","LastDate","Observations","URL"
+"BXM","Cboe S&P 500 BuyWrite Index","available","2002-03-22","2026-12-04",6214,"https://cdn.cboe.com/api/global/us_indices/daily_prices/BXM_History.csv"
+"PUT","Cboe S&P 500 PutWrite Index","available","1991-03-04","2026-12-04",5020,"https://cdn.cboe.com/api/global/us_indices/daily_prices/PUT_History.csv"
+"PPUT","Cboe S&P 500 5% Put Protection Index","available","1986-06-30","2026-12-04",10182,"https://cdn.cboe.com/api/global/us_indices/daily_prices/PPUT_History.csv"
+"CLL","Cboe S&P 500 95-110 Collar Index","available","2008-08-26","2026-12-04",4557,"https://cdn.cboe.com/api/global/us_indices/daily_prices/CLL_History.csv"
+"CLLZ","Cboe S&P 500 Zero-Cost Put Spread Collar Index","available","1986-06-20","2026-12-04",10188,"https://cdn.cboe.com/api/global/us_indices/daily_prices/CLLZ_History.csv"
+"BXY","Cboe S&P 500 2% OTM BuyWrite Index","available","1988-06-01","2026-12-04",9696,"https://cdn.cboe.com/api/global/us_indices/daily_prices/BXY_History.csv"
+"BXMD","Cboe S&P 500 30-Delta BuyWrite Index","available","1986-06-20","2026-12-04",10188,"https://cdn.cboe.com/api/global/us_indices/daily_prices/BXMD_History.csv"
+"SPY","Investable equity total-return proxy","available","2007-01-03","2026-12-04",5013,NA
